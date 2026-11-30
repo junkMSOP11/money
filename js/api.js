@@ -1,9 +1,8 @@
-// Klien Supabase minimal via fetch (tanpa library pihak ketiga = permukaan serangan lebih kecil).
-// Semua query lewat PostgREST (parameterized) + RLS: tidak ada SQL mentah dari browser.
+
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-let session = null; // hanya di memori; refresh halaman = harus login lagi (disengaja)
+let session = null; 
 
 const base = (path) => SUPABASE_URL.replace(/\/$/, "") + path;
 
@@ -28,17 +27,21 @@ async function call(path, { method = "GET", body, headers = {}, auth = true } = 
   return json;
 }
 
-const emailFor = (u) => u.toLowerCase() + "@vault.example.com";
+// Username bebas karakter apa pun: diubah jadi hash agar valid sebagai email Supabase.
+async function emailFor(u) {
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("finvault:user:" + u.normalize("NFKC").toLowerCase())));
+  return [...h.slice(0, 16)].map((b) => b.toString(16).padStart(2, "0")).join("") + "@vault.example.com";
+}
 const setSession = (j) => { session = { access_token: j.access_token, refresh_token: j.refresh_token, user: j.user }; };
 
 export async function signUp(username, secret) {
-  const j = await call("/auth/v1/signup", { method: "POST", auth: false, body: { email: emailFor(username), password: secret } });
+  const j = await call("/auth/v1/signup", { method: "POST", auth: false, body: { email: await emailFor(username), password: secret } });
   if (!j?.access_token) throw new Error("Pendaftaran butuh 'Confirm email' dimatikan di Supabase (lihat README).");
   setSession(j);
   return session.user.id;
 }
 export async function signIn(username, secret) {
-  const j = await call("/auth/v1/token?grant_type=password", { method: "POST", auth: false, body: { email: emailFor(username), password: secret } });
+  const j = await call("/auth/v1/token?grant_type=password", { method: "POST", auth: false, body: { email: await emailFor(username), password: secret } });
   setSession(j);
   return session.user.id;
 }
