@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="color-scheme" content="dark">
+<title>Vault</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<main id="gate" class="gate">
+  <form id="gate-form" class="gate-card" autocomplete="on" novalidate>
+    <div class="gate-logo" aria-hidden="true">▮</div>
+    <h1 id="gate-title">Akses Terbatas</h1>
+    <p class="muted" id="gate-sub">Masukkan kredensial untuk membuka vault.</p>
+
+    <label for="u">Username</label>
+    <input id="u" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required>
+
+    <label for="p">Password</label>
+    <div class="pw">
+      <input id="p" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+      <button type="button" class="ghost" id="toggle-pw" aria-pressed="false">Lihat</button>
+    </div>
+    <div id="meter" class="meter" hidden><span></span><span></span><span></span><span></span></div>
+
+    <label for="p2">Konfirmasi password</label>
+    <input id="p2" name="confirm" type="password" autocomplete="off" maxlength="128" required>
+
+    <button type="submit" id="gate-btn" class="primary">Buka Vault</button>
+    <p id="gate-err" class="err" role="alert" aria-live="assertive"></p>
+    <button type="button" class="link" id="gate-mode">Pertama kali? Buat vault</button>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand"><span aria-hidden="true">▮</span> Vault</div>
+    <div class="month-nav">
+      <button class="icon" id="prev" aria-label="Bulan sebelumnya">‹</button>
+      <strong id="month-label"></strong>
+      <button class="icon" id="next" aria-label="Bulan berikutnya">›</button>
+    </div>
+    <div class="actions">
+      <button class="ghost" id="export">Ekspor CSV</button>
+      <button class="ghost" id="lock">Kunci</button>
+    </div>
+  </header>
+
+  <section class="kpis" aria-label="Ringkasan bulan ini">
+    <div class="kpi"><span class="muted">Pemasukan</span><strong id="k-in">–</strong></div>
+    <div class="kpi"><span class="muted">Pengeluaran</span><strong id="k-out">–</strong></div>
+    <div class="kpi"><span class="muted">Selisih</span><strong id="k-net">–</strong></div>
+    <div class="kpi"><span class="muted">Tingkat tabungan</span><strong id="k-rate">–</strong></div>
+  </section>
+
+  <div class="grid">
+    <section class="card wide">
+      <h2>Pemasukan vs pengeluaran · 6 bulan</h2>
+      <div class="legend"><span><i class="sw s1"></i>Pemasukan</span><span><i class="sw s2"></i>Pengeluaran</span></div>
+      <div id="ch-months"></div>
+    </section>
+
+    <section class="card ai">
+      <h2>Analis AI <small class="muted">· jalan di perangkatmu</small></h2>
+      <ul id="ai-lines" class="ai-lines"></ul>
+      <div class="chips" id="chips">
+        <button class="chip" data-q="kategori terbesar">Pengeluaran terbesar</button>
+        <button class="chip" data-q="bandingkan bulan lalu">Vs bulan lalu</button>
+        <button class="chip" data-q="prediksi akhir bulan">Prediksi</button>
+        <button class="chip" data-q="tips hemat">Tips hemat</button>
+      </div>
+      <form id="ask" class="ask" autocomplete="off"><input id="ask-in" type="text" maxlength="100" aria-label="Tanya analis" placeholder="Tanya: mis. 'apa yang paling boros?'"><button class="ghost" type="submit">Tanya</button></form>
+    </section>
+
+    <section class="card">
+      <h2>Kategori pengeluaran</h2>
+      <div id="ch-cats"></div>
+    </section>
+
+    <section class="card wide">
+      <h2>Akumulasi pengeluaran harian</h2>
+      <div class="legend"><span><i class="sw s2"></i><b id="lg-cur"></b></span><span><i class="sw dash"></i><b id="lg-prev"></b></span></div>
+      <div id="ch-cum"></div>
+    </section>
+
+    <section class="card">
+      <h2 id="form-title">Tambah transaksi</h2>
+      <form id="tx-form" autocomplete="off" novalidate>
+        <div class="seg" role="radiogroup" aria-label="Jenis">
+          <label><input type="radio" name="t" value="e" checked><span>Pengeluaran</span></label>
+          <label><input type="radio" name="t" value="i"><span>Pemasukan</span></label>
+        </div>
+        <label for="f-a">Jumlah (Rp)</label>
+        <input id="f-a" inputmode="numeric" maxlength="15" placeholder="50000" required>
+        <label for="f-c">Kategori</label>
+        <input id="f-c" list="cat-list" maxlength="30" placeholder="Makan, Transport, Gaji…" required>
+        <datalist id="cat-list"></datalist>
+        <label for="f-d">Tanggal</label>
+        <input id="f-d" type="date" required>
+        <label for="f-n">Catatan (opsional)</label>
+        <input id="f-n" maxlength="80">
+        <div class="row">
+          <button class="primary" type="submit" id="f-save">Simpan terenkripsi</button>
+          <button class="ghost" type="button" id="f-cancel" hidden>Batal</button>
+        </div>
+        <p id="f-err" class="err" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="card wide">
+      <h2>Transaksi bulan ini</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tanggal</th><th>Kategori</th><th>Catatan</th><th class="num">Jumlah</th><th></th></tr></thead>
+          <tbody id="tx-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <p class="foot muted">Data dienkripsi AES-256-GCM di browser sebelum dikirim. Terkunci otomatis saat tidak aktif.</p>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
