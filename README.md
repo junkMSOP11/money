@@ -1,3 +1,4 @@
+
 # Vault — keuangan pribadi (GitHub Pages + Supabase gratis)
 
 Halaman login hitam → username + password + konfirmasi → dashboard (pemasukan/pengeluaran, grafik, analis AI bulanan).
