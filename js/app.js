@@ -42,7 +42,7 @@ $("gate-form").addEventListener("submit", async (e) => {
   const wait = Math.ceil((S.lockedUntil - Date.now()) / 1000);
   if (wait > 0) { err.textContent = `Terlalu banyak percobaan. Tunggu ${wait} detik.`; return; }
   const u = $("u").value.trim(), p = $("p").value, p2 = $("p2").value;
-  if (!/^[a-z0-9_.-]{3,32}$/i.test(u)) { err.textContent = "Username 3–32 karakter: huruf, angka, . _ -"; return; }
+  if (u.length < 3 || u.length > 32 || /[\u0000-\u001f]/.test(u)) { err.textContent = "Username 3–32 karakter."; return; }
   if (p !== p2) { err.textContent = "Konfirmasi password tidak sama."; return; }
   if (S.mode === "signup" && (p.length < 12 || passwordScore(p) < 3)) { err.textContent = "Password terlalu lemah (min. 12 karakter, campur huruf besar/kecil, angka/simbol)."; return; }
   const btn = $("gate-btn"); btn.disabled = true; const label = btn.textContent; btn.textContent = "Membuka…";
