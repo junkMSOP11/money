@@ -31,14 +31,9 @@ async function call(path, { method = "GET", body, headers = {}, auth = true } = 
 
 const setSession = (j) => { session = { access_token: j.access_token, refresh_token: j.refresh_token, user: j.user }; };
 
-export async function signIn(username, secret, code) {
+export async function signIn(username, secret) {
   const email = await emailFor(username);
   setSession(await call("/auth/v1/token?grant_type=password", { method: "POST", auth: false, body: { email, password: secret } }));
-  // Faktor kedua (TOTP) wajib: tanpa aal2, RLS menolak semua akses data.
-  const f = (session.user?.factors || []).find((x) => x.factor_type === "totp" && x.status === "verified");
-  if (!f || !UUID.test(f.id)) throw new Error("2FA belum aktif. Jalankan tools/setup_user.py.");
-  const ch = await call("/auth/v1/factors/" + f.id + "/challenge", { method: "POST", body: {} });
-  setSession(await call("/auth/v1/factors/" + f.id + "/verify", { method: "POST", body: { challenge_id: ch.id, code } }));
   return session.user.id;
 }
 async function refresh() {

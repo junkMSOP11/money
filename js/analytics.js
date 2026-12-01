@@ -122,6 +122,12 @@ export function answer(q, entries, mk) {
   const ins = insights(entries, mk);
   const { cur, prev } = ins;
   if (!cur.count) return ["Belum ada data di bulan ini."];
+  if (/(sumber|aset|saham|crypto|forex|kode|instrumen)/.test(t)) {
+    const rows = breakdown(entries, mk, /aset|kode/.test(t) ? "code" : "src");
+    return rows.length
+      ? rows.slice(0, 5).map((r, i) => `${i + 1}. ${r.name} — net ${rp(r.net)} (masuk ${rp(r.income)}, keluar ${rp(r.expense)})`)
+      : ["Belum ada transaksi dengan sumber atau kode aset di bulan ini."];
+  }
   if (/(terbesar|paling|boros|kategori)/.test(t))
     return cur.categories.slice(0, 5).map((c, i) => `${i + 1}. ${c.name} — ${rp(c.value)} (${pct(c.value / cur.expense)})`)
       .concat(cur.biggest ? [`Transaksi tunggal terbesar: ${cur.biggest.n || cur.biggest.c} ${rp(cur.biggest.a)} (${cur.biggest.d}).`] : []);
@@ -137,4 +143,25 @@ export function answer(q, entries, mk) {
     return tips;
   }
   return ins.lines;
+}
+
+// ---------- sumber dana & kode aset ----------
+export const SOURCES = ["Gaji", "Usaha", "Saham", "Forex", "Crypto", "Lainnya"];
+export const srcOf = (e) => (SOURCES.includes(e.s) ? e.s : "Lainnya");
+export const codeOf = (e) => String(e.k || "").trim().toUpperCase();
+
+export function breakdown(entries, mk, by = "src") {
+  const m = new Map();
+  for (const e of entries) {
+    if (monthKey(e.d) !== mk) continue;
+    const key = by === "code" ? codeOf(e) : srcOf(e);
+    if (!key) continue;
+    let row = m.get(key);
+    if (!row) { row = { name: key, src: by === "code" ? srcOf(e) : null, income: 0, expense: 0 }; m.set(key, row); }
+    if (e.t === "i") row.income += e.a; else row.expense += e.a;
+  }
+  const rows = [...m.values()].map((r) => ({ ...r, net: r.income - r.expense, vol: r.income + r.expense }));
+  const total = rows.reduce((a, r) => a + r.vol, 0) || 1;
+  rows.forEach((r) => { r.share = r.vol / total; });
+  return rows.sort((a, b) => b.vol - a.vol);
 }

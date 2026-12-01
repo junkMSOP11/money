@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
@@ -14,30 +14,35 @@
 <body>
 
 <main id="gate" class="gate">
-  <form id="gate-form" class="gate-card" autocomplete="on" novalidate>
-    <div class="gate-logo" aria-hidden="true">▮</div>
-    <h1 id="gate-title">Akses Terbatas</h1>
-    <p class="muted" id="gate-sub">Username, password, dan kode dari aplikasi authenticator.</p>
+  <section class="gate-card">
+    <div class="logo" aria-hidden="true">V</div>
+    <h1>Vault</h1>
+    <p class="muted sub">Catatan keuangan pribadi</p>
 
-    <label for="u">Username</label>
-    <input id="u" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required>
+    <form id="step-user" class="gate-form" novalidate>
+      <label for="u">Username</label>
+      <input id="u" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required>
+      <button type="submit" class="primary">Lanjut</button>
+    </form>
 
-    <label for="p">Password</label>
-    <div class="pw">
-      <input id="p" name="password" type="password" autocomplete="current-password" maxlength="128" required>
-      <button type="button" class="ghost" id="toggle-pw" aria-pressed="false">Lihat</button>
-    </div>
-    <label for="otp">Kode 2FA (6 digit)</label>
-    <input id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+    <form id="step-pass" class="gate-form" novalidate hidden>
+      <p class="muted who">Masuk sebagai <b id="who"></b></p>
+      <label for="p">Password</label>
+      <div class="pw">
+        <input id="p" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+        <button type="button" class="ghost" id="toggle-pw" aria-pressed="false">Lihat</button>
+      </div>
+      <button type="submit" id="gate-btn" class="primary">Masuk</button>
+      <button type="button" class="link" id="back">← Ganti username</button>
+    </form>
 
-    <button type="submit" id="gate-btn" class="primary">Buka Vault</button>
     <p id="gate-err" class="err" role="alert" aria-live="assertive"></p>
-  </form>
+  </section>
 </main>
 
 <div id="app" hidden>
   <header class="top">
-    <div class="brand"><span aria-hidden="true">▮</span> Vault</div>
+    <div class="brand"><span class="logo sm" aria-hidden="true">V</span><span>Vault</span></div>
     <div class="month-nav">
       <button class="icon" id="prev" aria-label="Bulan sebelumnya">‹</button>
       <strong id="month-label"></strong>
@@ -56,63 +61,115 @@
     <div class="kpi"><span class="muted">Tingkat tabungan</span><strong id="k-rate">–</strong></div>
   </section>
 
-  <section class="card py" aria-label="Analisis Python">
-    <h2>Analisis Python <small class="muted" id="py-status">· memuat…</small></h2>
-    <div class="py-grid">
-      <div class="score"><div class="ring" id="py-ring"><b id="py-score">–</b></div><span class="muted">Skor kesehatan</span></div>
-      <ul id="py-lines" class="ai-lines"></ul>
-      <div><h3>Pola 50/30/20 (% pemasukan)</h3><div id="py-budget"></div><h3>Rata-rata belanja per hari</h3><div id="py-wd"></div></div>
-    </div>
-  </section>
-
   <div class="grid">
     <section class="card wide">
-      <h2>Pemasukan vs pengeluaran · 6 bulan</h2>
-      <div class="legend"><span><i class="sw s1"></i>Pemasukan</span><span><i class="sw s2"></i>Pengeluaran</span></div>
+      <div class="card-head">
+        <h2>Analisis Python <small class="muted" id="py-status">· memuat…</small></h2>
+      </div>
+      <div class="py-grid">
+        <div class="score">
+          <div class="ring" id="py-ring"><b id="py-score">–</b></div>
+          <span class="muted">Skor kesehatan</span>
+        </div>
+        <ul id="py-lines" class="ai-lines"></ul>
+        <div class="py-side">
+          <h3>Pola 50/30/20 <small class="muted">(% pemasukan)</small></h3>
+          <div id="py-budget"></div>
+          <h3>Rata-rata belanja per hari</h3>
+          <div id="py-wd"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card wide">
+      <div class="card-head">
+        <h2>Pemasukan vs pengeluaran <small class="muted">· 6 bulan</small></h2>
+        <div class="legend"><span><i class="sw s1"></i>Pemasukan</span><span><i class="sw s2"></i>Pengeluaran</span></div>
+      </div>
       <div id="ch-months"></div>
     </section>
 
-    <section class="card ai">
-      <h2>Analis AI <small class="muted">· jalan di perangkatmu</small></h2>
+    <section class="card">
+      <div class="card-head">
+        <h2>Pecahan uang</h2>
+        <div class="tabs" role="group" aria-label="Kelompokkan berdasarkan">
+          <button class="tab" id="bd-src" aria-pressed="true">Sumber</button>
+          <button class="tab" id="bd-code" aria-pressed="false">Aset</button>
+        </div>
+      </div>
+      <p class="muted hint" id="bd-hint">Dari mana uang berasal atau ke mana masuknya, per jenis instrumen.</p>
+      <div id="bd-list"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Analis AI <small class="muted">· lokal</small></h2></div>
       <ul id="ai-lines" class="ai-lines"></ul>
       <div class="chips" id="chips">
         <button class="chip" data-q="kategori terbesar">Pengeluaran terbesar</button>
+        <button class="chip" data-q="sumber terbesar">Sumber terbesar</button>
+        <button class="chip" data-q="aset terbesar">Aset terbesar</button>
         <button class="chip" data-q="bandingkan bulan lalu">Vs bulan lalu</button>
         <button class="chip" data-q="prediksi akhir bulan">Prediksi</button>
         <button class="chip" data-q="tips hemat">Tips hemat</button>
       </div>
-      <form id="ask" class="ask" autocomplete="off"><input id="ask-in" type="text" maxlength="100" aria-label="Tanya analis" placeholder="Tanya: mis. 'apa yang paling boros?'"><button class="ghost" type="submit">Tanya</button></form>
+      <form id="ask" class="ask" autocomplete="off">
+        <input id="ask-in" type="text" maxlength="100" aria-label="Tanya analis" placeholder="Contoh: aset mana yang paling boros?">
+        <button class="ghost" type="submit">Tanya</button>
+      </form>
     </section>
 
     <section class="card">
-      <h2>Kategori pengeluaran</h2>
+      <div class="card-head"><h2>Kategori pengeluaran</h2></div>
       <div id="ch-cats"></div>
     </section>
 
     <section class="card wide">
-      <h2>Akumulasi pengeluaran harian</h2>
-      <div class="legend"><span><i class="sw s2"></i><b id="lg-cur"></b></span><span><i class="sw dash"></i><b id="lg-prev"></b></span></div>
+      <div class="card-head">
+        <h2>Akumulasi pengeluaran harian</h2>
+        <div class="legend"><span><i class="sw s2"></i><b id="lg-cur"></b></span><span><i class="sw dash"></i><b id="lg-prev"></b></span></div>
+      </div>
       <div id="ch-cum"></div>
     </section>
 
     <section class="card">
-      <h2 id="form-title">Tambah transaksi</h2>
+      <div class="card-head"><h2 id="form-title">Tambah transaksi</h2></div>
       <form id="tx-form" autocomplete="off" novalidate>
         <div class="seg" role="radiogroup" aria-label="Jenis">
           <label><input type="radio" name="t" value="e" checked><span>Pengeluaran</span></label>
           <label><input type="radio" name="t" value="i"><span>Pemasukan</span></label>
         </div>
+
         <label for="f-a">Jumlah (Rp)</label>
         <input id="f-a" inputmode="numeric" maxlength="15" placeholder="50000" required>
+
+        <label for="f-s">Sumber / instrumen</label>
+        <select id="f-s" required>
+          <option value="Gaji">Gaji</option>
+          <option value="Usaha">Usaha</option>
+          <option value="Saham">Saham</option>
+          <option value="Forex">Forex</option>
+          <option value="Crypto">Crypto</option>
+          <option value="Lainnya" selected>Lainnya</option>
+        </select>
+
+        <label for="f-k">Kode aset <span class="muted">(opsional)</span></label>
+        <input id="f-k" list="code-list" maxlength="12" placeholder="BBCA, XAUUSD, BTC…" autocapitalize="characters" spellcheck="false">
+        <datalist id="code-list"></datalist>
+
         <label for="f-c">Kategori</label>
-        <input id="f-c" list="cat-list" maxlength="30" placeholder="Makan, Transport, Gaji…" required>
+        <input id="f-c" list="cat-list" maxlength="30" placeholder="Makan, Transport, Modal…" required>
         <datalist id="cat-list"></datalist>
+
         <label for="f-d">Tanggal</label>
         <input id="f-d" type="date" required>
-        <label for="f-n">Catatan (opsional)</label>
+
+        <label for="f-n">Catatan <span class="muted">(opsional)</span></label>
         <input id="f-n" maxlength="80">
+
+        <p class="hint">Pemasukan = uang masuk (gaji, hasil jual, dividen). Pengeluaran = uang keluar (beli aset, biaya).</p>
+
         <div class="row">
-          <button class="primary" type="submit" id="f-save">Simpan terenkripsi</button>
+          <button class="primary" type="submit" id="f-save">Simpan</button>
           <button class="ghost" type="button" id="f-cancel" hidden>Batal</button>
         </div>
         <p id="f-err" class="err" role="alert"></p>
@@ -120,10 +177,10 @@
     </section>
 
     <section class="card wide">
-      <h2>Transaksi bulan ini</h2>
+      <div class="card-head"><h2>Transaksi bulan ini</h2></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Tanggal</th><th>Kategori</th><th>Catatan</th><th class="num">Jumlah</th><th></th></tr></thead>
+          <thead><tr><th>Tanggal</th><th>Sumber</th><th>Aset</th><th>Kategori</th><th>Catatan</th><th class="num">Jumlah</th><th></th></tr></thead>
           <tbody id="tx-body"></tbody>
         </table>
       </div>

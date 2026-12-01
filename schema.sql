@@ -20,10 +20,10 @@ drop policy if exists entries_insert on public.entries;
 drop policy if exists entries_update on public.entries;
 drop policy if exists entries_delete on public.entries;
 
-create policy entries_select on public.entries for select to authenticated using (user_id = (select auth.uid()) and (select auth.jwt()->>'aal') = 'aal2');
-create policy entries_insert on public.entries for insert to authenticated with check (user_id = (select auth.uid()) and (select auth.jwt()->>'aal') = 'aal2');
-create policy entries_update on public.entries for update to authenticated using (user_id = (select auth.uid()) and (select auth.jwt()->>'aal') = 'aal2') with check (user_id = (select auth.uid()) and (select auth.jwt()->>'aal') = 'aal2');
-create policy entries_delete on public.entries for delete to authenticated using (user_id = (select auth.uid()) and (select auth.jwt()->>'aal') = 'aal2');
+create policy entries_select on public.entries for select to authenticated using (user_id = (select auth.uid()));
+create policy entries_insert on public.entries for insert to authenticated with check (user_id = (select auth.uid()));
+create policy entries_update on public.entries for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy entries_delete on public.entries for delete to authenticated using (user_id = (select auth.uid()));
 
 -- ============================================================
 -- LANGKAH 2 (jalankan SETELAH kamu berhasil membuat akunmu sendiri):
