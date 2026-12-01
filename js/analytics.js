@@ -1,5 +1,8 @@
 // "AI kecil" yang jalan 100% di browser (rule-based + statistik). Tidak ada data keluar.
-export const rp = (n) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+const _rp0 = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const _rp2 = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Tampilkan sen hanya kalau memang ada (mis. Rp1.500,50); selain itu bulat (Rp1.500).
+export const rp = (n) => (Math.abs(n - Math.round(n)) > 0.004 ? _rp2 : _rp0).format(n);
 export const rpShort = (n) => {
   const a = Math.abs(n), s = n < 0 ? "-" : "";
   if (a >= 1e9) return s + (a / 1e9).toFixed(1).replace(".0", "") + " M";
@@ -17,6 +20,7 @@ export const shiftMonth = (k, delta) => {
   const d = new Date(y, m - 1 + delta, 1);
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
 };
+export const fmtDay = (d) => new Date(d + "T00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short" });
 export const todayStr = () => {
   const d = new Date();
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");

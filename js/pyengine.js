@@ -15,6 +15,6 @@ function boot() {
 export async function runPython(entries, month, today) {
   const py = await boot();
   const fn = py.globals.get("analyze");
-  try { return JSON.parse(fn(JSON.stringify(entries.map(({ t, a, c, d }) => ({ t, a, c, d }))), month, today)); }
+  try { return JSON.parse(fn(JSON.stringify(entries.filter((e) => e.t === "i" || e.t === "e").map(({ t, a, c, d }) => ({ t, a, c, d }))), month, today)); }
   finally { fn.destroy(); }
 }

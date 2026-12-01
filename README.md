@@ -1,6 +1,18 @@
 # Vault — catatan keuangan pribadi (GitHub Pages + Supabase gratis)
 
-Login cukup **username + password**. Dashboard menampilkan pemasukan dan pengeluaran, pecahan uang per sumber (Gaji, Usaha, Saham, Forex, Crypto, Lainnya) dan per kode aset (BBCA, XAUUSD, BTC, dst), grafik, serta analisis lokal.
+Login cukup **username + password**. Setelah masuk ada 5 halaman (sidebar di desktop, tab bawah di HP):
+
+| Halaman | Isi |
+|---|---|
+| **Ringkasan** | KPI bulan ini, arus kas 6 bulan, sorotan, progres target, transaksi terakhir |
+| **Transaksi** | Daftar dengan filter jenis/sumber, pencarian, ubah/hapus, ekspor CSV. Tambah lewat tombol *Transaksi* |
+| **Analisis** | Skor kesehatan (Python), pola 50/30/20, pecahan per sumber/aset, kategori, tanya analis |
+| **Perencana** | Isi penghasilan & pengeluaran per hari/minggu/bulan, lihat tabungan per hari/minggu/bulan/tahun dan proyeksi 1–5 tahun |
+| **Target** | Target seperti rumah: harga, dana terkumpul, kenaikan harga/tahun, tabungan dari Perencana atau manual. Hasilnya berapa lama tercapai, plus skenario dan kebutuhan tabungan per hari |
+
+**Input nominal** memakai format Indonesia: ketik `20000` otomatis jadi `20.000`; desimal pakai koma (`1.500,50`).
+
+Target dan pengaturan Perencana juga disimpan terenkripsi di tabel `entries` yang sama, jadi **`schema.sql` tidak perlu diubah**.
 
 ## Setup
 

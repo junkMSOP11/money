@@ -40,153 +40,364 @@
   </section>
 </main>
 
-<div id="app" hidden>
-  <header class="top">
-    <div class="brand"><span class="logo sm" aria-hidden="true">V</span><span>Vault</span></div>
-    <div class="month-nav">
-      <button class="icon" id="prev" aria-label="Bulan sebelumnya">‹</button>
-      <strong id="month-label"></strong>
-      <button class="icon" id="next" aria-label="Bulan berikutnya">›</button>
+<div id="app" class="shell" hidden>
+  <aside class="side">
+    <div class="side-brand"><span class="logo sm" aria-hidden="true">V</span><span>Vault</span></div>
+    <nav class="nav" aria-label="Menu utama">
+      <p class="nav-cap">Menu</p>
+      <a class="nav-i" href="#/ringkasan" data-route="ringkasan"><i data-icon="grid"></i><span>Ringkasan</span></a>
+      <a class="nav-i" href="#/transaksi" data-route="transaksi"><i data-icon="list"></i><span>Transaksi</span></a>
+      <a class="nav-i" href="#/analisis" data-route="analisis"><i data-icon="chart"></i><span>Analisis</span></a>
+      <p class="nav-cap">Perencanaan</p>
+      <a class="nav-i" href="#/perencana" data-route="perencana"><i data-icon="sliders"></i><span>Perencana</span></a>
+      <a class="nav-i" href="#/target" data-route="target"><i data-icon="target"></i><span>Target</span></a>
+    </nav>
+    <div class="side-foot">
+      <div class="who-chip"><span class="avatar" id="avatar" aria-hidden="true"></span><div><b id="side-user"></b><small>Data terenkripsi</small></div></div>
+      <button class="side-btn js-lock" type="button"><i data-icon="lock"></i><span>Kunci</span></button>
     </div>
-    <div class="actions">
-      <button class="ghost" id="export">Ekspor CSV</button>
-      <button class="ghost" id="lock">Kunci</button>
-    </div>
-  </header>
+  </aside>
 
-  <section class="kpis" aria-label="Ringkasan bulan ini">
-    <div class="kpi"><span class="muted">Pemasukan</span><strong id="k-in">–</strong></div>
-    <div class="kpi"><span class="muted">Pengeluaran</span><strong id="k-out">–</strong></div>
-    <div class="kpi"><span class="muted">Selisih</span><strong id="k-net">–</strong></div>
-    <div class="kpi"><span class="muted">Tingkat tabungan</span><strong id="k-rate">–</strong></div>
-  </section>
-
-  <div class="grid">
-    <section class="card wide">
-      <div class="card-head">
-        <h2>Analisis Python <small class="muted" id="py-status">· memuat…</small></h2>
+  <div class="main">
+    <header class="topbar">
+      <div class="tb-title">
+        <h1 id="pg-title">Ringkasan</h1>
+        <p class="muted" id="pg-sub"></p>
       </div>
-      <div class="py-grid">
-        <div class="score">
-          <div class="ring" id="py-ring"><b id="py-score">–</b></div>
-          <span class="muted">Skor kesehatan</span>
+      <div class="tb-right">
+        <div class="month-nav" id="month-nav">
+          <button class="icon" id="prev" type="button" aria-label="Bulan sebelumnya"><i data-icon="left"></i></button>
+          <strong id="month-label"></strong>
+          <button class="icon" id="next" type="button" aria-label="Bulan berikutnya"><i data-icon="right"></i></button>
         </div>
-        <ul id="py-lines" class="ai-lines"></ul>
-        <div class="py-side">
-          <h3>Pola 50/30/20 <small class="muted">(% pemasukan)</small></h3>
-          <div id="py-budget"></div>
-          <h3>Rata-rata belanja per hari</h3>
-          <div id="py-wd"></div>
+        <button class="btn solid" id="open-tx" type="button"><i data-icon="plus"></i><span>Transaksi</span></button>
+        <button class="icon only-m js-lock" type="button" aria-label="Kunci"><i data-icon="lock"></i></button>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ============ RINGKASAN ============ -->
+      <section class="page" id="p-ringkasan" hidden>
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-top"><span>Pemasukan</span><i class="kpi-ic in" data-icon="down"></i></div><strong id="k-in">–</strong><small id="d-in" class="delta"></small></div>
+          <div class="kpi"><div class="kpi-top"><span>Pengeluaran</span><i class="kpi-ic out" data-icon="up"></i></div><strong id="k-out">–</strong><small id="d-out" class="delta"></small></div>
+          <div class="kpi"><div class="kpi-top"><span>Selisih bersih</span><i class="kpi-ic net" data-icon="wallet"></i></div><strong id="k-net">–</strong><small id="d-net" class="delta"></small></div>
+          <div class="kpi"><div class="kpi-top"><span>Tingkat tabungan</span><i class="kpi-ic rate" data-icon="percent"></i></div><strong id="k-rate">–</strong><small class="delta muted">Acuan sehat ≥ 20%</small></div>
         </div>
-      </div>
-    </section>
 
-    <section class="card wide">
-      <div class="card-head">
-        <h2>Pemasukan vs pengeluaran <small class="muted">· 6 bulan</small></h2>
-        <div class="legend"><span><i class="sw s1"></i>Pemasukan</span><span><i class="sw s2"></i>Pengeluaran</span></div>
-      </div>
-      <div id="ch-months"></div>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <h2>Pecahan uang</h2>
-        <div class="tabs" role="group" aria-label="Kelompokkan berdasarkan">
-          <button class="tab" id="bd-src" aria-pressed="true">Sumber</button>
-          <button class="tab" id="bd-code" aria-pressed="false">Aset</button>
+        <div class="cols c-2-1">
+          <section class="card">
+            <div class="card-head"><div><h2>Arus kas</h2><p class="muted sm">6 bulan terakhir</p></div>
+              <div class="legend"><span><i class="sw s1"></i>Pemasukan</span><span><i class="sw s2"></i>Pengeluaran</span></div></div>
+            <div id="ch-months"></div>
+          </section>
+          <section class="card">
+            <div class="card-head"><div><h2>Sorotan bulan ini</h2><p class="muted sm">Dihitung di perangkatmu</p></div></div>
+            <ul id="ai-lines" class="ai-lines"></ul>
+            <a class="more" href="#/analisis">Analisis lengkap <i data-icon="right"></i></a>
+          </section>
         </div>
-      </div>
-      <p class="muted hint" id="bd-hint">Dari mana uang berasal atau ke mana masuknya, per jenis instrumen.</p>
-      <div id="bd-list"></div>
-    </section>
 
-    <section class="card">
-      <div class="card-head"><h2>Analis AI <small class="muted">· lokal</small></h2></div>
-      <ul id="ai-lines" class="ai-lines"></ul>
-      <div class="chips" id="chips">
-        <button class="chip" data-q="kategori terbesar">Pengeluaran terbesar</button>
-        <button class="chip" data-q="sumber terbesar">Sumber terbesar</button>
-        <button class="chip" data-q="aset terbesar">Aset terbesar</button>
-        <button class="chip" data-q="bandingkan bulan lalu">Vs bulan lalu</button>
-        <button class="chip" data-q="prediksi akhir bulan">Prediksi</button>
-        <button class="chip" data-q="tips hemat">Tips hemat</button>
-      </div>
-      <form id="ask" class="ask" autocomplete="off">
-        <input id="ask-in" type="text" maxlength="100" aria-label="Tanya analis" placeholder="Contoh: aset mana yang paling boros?">
-        <button class="ghost" type="submit">Tanya</button>
-      </form>
-    </section>
+        <div class="cols c-1-1">
+          <section class="card">
+            <div class="card-head"><div><h2>Target menabung</h2><p class="muted sm">Progres impianmu</p></div><a class="more" href="#/target">Semua <i data-icon="right"></i></a></div>
+            <div id="home-goals"></div>
+          </section>
+          <section class="card">
+            <div class="card-head"><div><h2>Transaksi terakhir</h2><p class="muted sm">Bulan ini</p></div><a class="more" href="#/transaksi">Semua <i data-icon="right"></i></a></div>
+            <div id="home-tx"></div>
+          </section>
+        </div>
+      </section>
 
-    <section class="card">
-      <div class="card-head"><h2>Kategori pengeluaran</h2></div>
-      <div id="ch-cats"></div>
-    </section>
+      <!-- ============ TRANSAKSI ============ -->
+      <section class="page" id="p-transaksi" hidden>
+        <div class="strip">
+          <div><span class="muted">Transaksi</span><b id="s-count">0</b></div>
+          <div><span class="muted">Pemasukan</span><b class="pos" id="s-in">–</b></div>
+          <div><span class="muted">Pengeluaran</span><b class="neg" id="s-out">–</b></div>
+          <div><span class="muted">Selisih</span><b id="s-net">–</b></div>
+        </div>
+        <section class="card flush">
+          <div class="toolbar">
+            <div class="tabs" role="group" aria-label="Jenis">
+              <button class="tab" type="button" data-type="all" aria-pressed="true">Semua</button>
+              <button class="tab" type="button" data-type="i" aria-pressed="false">Pemasukan</button>
+              <button class="tab" type="button" data-type="e" aria-pressed="false">Pengeluaran</button>
+            </div>
+            <div class="search"><i data-icon="search"></i><input id="q" type="search" maxlength="40" placeholder="Cari kategori, catatan, kode…" aria-label="Cari transaksi"></div>
+            <select id="f-src" class="select-sm" aria-label="Filter sumber">
+              <option value="all">Semua sumber</option>
+              <option>Gaji</option><option>Usaha</option><option>Saham</option><option>Forex</option><option>Crypto</option><option>Lainnya</option>
+            </select>
+            <button class="btn" id="export" type="button"><i data-icon="download"></i><span>Ekspor CSV</span></button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tanggal</th><th>Kategori</th><th class="hide-s">Sumber</th><th class="hide-s">Aset</th><th class="hide-m">Catatan</th><th class="num">Jumlah</th><th></th></tr></thead>
+              <tbody id="tx-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
 
-    <section class="card wide">
-      <div class="card-head">
-        <h2>Akumulasi pengeluaran harian</h2>
-        <div class="legend"><span><i class="sw s2"></i><b id="lg-cur"></b></span><span><i class="sw dash"></i><b id="lg-prev"></b></span></div>
-      </div>
-      <div id="ch-cum"></div>
-    </section>
+      <!-- ============ ANALISIS ============ -->
+      <section class="page" id="p-analisis" hidden>
+        <section class="card">
+          <div class="card-head"><div><h2>Kesehatan keuangan</h2><p class="muted sm" id="py-status">Python memuat…</p></div></div>
+          <div class="py-grid">
+            <div class="score">
+              <div class="ring" id="py-ring"><b id="py-score">–</b></div>
+              <span class="muted">Skor 0–100</span>
+            </div>
+            <ul id="py-lines" class="ai-lines"></ul>
+            <div class="py-side">
+              <h3>Pola 50/30/20 <small class="muted">(% pemasukan)</small></h3>
+              <div id="py-budget"></div>
+              <h3>Rata-rata belanja per hari</h3>
+              <div id="py-wd"></div>
+            </div>
+          </div>
+        </section>
 
-    <section class="card">
-      <div class="card-head"><h2 id="form-title">Tambah transaksi</h2></div>
-      <form id="tx-form" autocomplete="off" novalidate>
+        <div class="cols c-1-1">
+          <section class="card">
+            <div class="card-head"><div><h2>Pecahan uang</h2></div>
+              <div class="tabs" role="group" aria-label="Kelompokkan berdasarkan">
+                <button class="tab" id="bd-src" type="button" aria-pressed="true">Sumber</button>
+                <button class="tab" id="bd-code" type="button" aria-pressed="false">Aset</button>
+              </div>
+            </div>
+            <p class="muted sm hint0" id="bd-hint"></p>
+            <div id="bd-list"></div>
+          </section>
+          <section class="card">
+            <div class="card-head"><div><h2>Kategori pengeluaran</h2></div></div>
+            <div id="ch-cats"></div>
+          </section>
+        </div>
+
+        <section class="card">
+          <div class="card-head"><div><h2>Akumulasi pengeluaran harian</h2></div>
+            <div class="legend"><span><i class="sw s2"></i><b id="lg-cur"></b></span><span><i class="sw dash"></i><b id="lg-prev"></b></span></div></div>
+          <div id="ch-cum"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><div><h2>Tanya analis</h2><p class="muted sm">Aturan &amp; statistik lokal, tanpa kirim data</p></div></div>
+          <ul id="ask-lines" class="ai-lines"></ul>
+          <div class="chips" id="chips">
+            <button class="chip" type="button" data-q="kategori terbesar">Pengeluaran terbesar</button>
+            <button class="chip" type="button" data-q="sumber terbesar">Sumber terbesar</button>
+            <button class="chip" type="button" data-q="aset terbesar">Aset terbesar</button>
+            <button class="chip" type="button" data-q="bandingkan bulan lalu">Vs bulan lalu</button>
+            <button class="chip" type="button" data-q="prediksi akhir bulan">Prediksi</button>
+            <button class="chip" type="button" data-q="tips hemat">Tips hemat</button>
+          </div>
+          <form id="ask" class="ask" autocomplete="off">
+            <input id="ask-in" type="text" maxlength="100" aria-label="Tanya analis" placeholder="Contoh: aset mana yang paling boros?">
+            <button class="btn" type="submit">Tanya</button>
+          </form>
+        </section>
+      </section>
+
+      <!-- ============ PERENCANA ============ -->
+      <section class="page" id="p-perencana" hidden>
+        <div class="cols c-form">
+          <section class="card">
+            <div class="card-head"><div><h2>Data keuanganmu</h2><p class="muted sm">Isi perkiraan, hasil langsung dihitung</p></div></div>
+
+            <div class="field-group">
+              <label for="pl-ia">Penghasilan</label>
+              <div class="amt-row">
+                <div class="money-wrap"><span>Rp</span><input id="pl-ia" class="money" inputmode="decimal" maxlength="20" placeholder="0" autocomplete="off"></div>
+                <select id="pl-ip" aria-label="Periode penghasilan"><option value="day">per Hari</option><option value="week">per Minggu</option><option value="month">per Bulan</option></select>
+              </div>
+              <div class="days-row" id="pl-iw-row"><label for="pl-iw">Hari kerja dalam seminggu</label><input id="pl-iw" type="number" min="1" max="7" step="1" inputmode="numeric"></div>
+            </div>
+
+            <div class="field-group">
+              <label for="pl-ea">Pengeluaran</label>
+              <div class="amt-row">
+                <div class="money-wrap"><span>Rp</span><input id="pl-ea" class="money" inputmode="decimal" maxlength="20" placeholder="0" autocomplete="off"></div>
+                <select id="pl-ep" aria-label="Periode pengeluaran"><option value="day">per Hari</option><option value="week">per Minggu</option><option value="month">per Bulan</option></select>
+              </div>
+              <div class="days-row" id="pl-ew-row"><label for="pl-ew">Hari mengeluarkan uang dalam seminggu</label><input id="pl-ew" type="number" min="1" max="7" step="1" inputmode="numeric"></div>
+            </div>
+
+            <div class="field-group">
+              <label for="pl-sv">Tabungan saat ini <span class="muted">(opsional)</span></label>
+              <div class="money-wrap"><span>Rp</span><input id="pl-sv" class="money" inputmode="decimal" maxlength="20" placeholder="0" autocomplete="off"></div>
+            </div>
+
+            <button class="btn full" id="pl-fill" type="button"><i data-icon="sparkle"></i><span>Isi dari transaksiku (rata-rata 3 bulan)</span></button>
+            <p class="hint" id="pl-save-state">Perubahan tersimpan otomatis (terenkripsi).</p>
+          </section>
+
+          <div class="stack">
+            <section class="card hero">
+              <p class="muted">Kamu bisa menabung sekitar</p>
+              <div class="hero-num" id="pl-hero">–</div>
+              <p class="hero-sub" id="pl-hero-sub"></p>
+              <div class="split" id="pl-split-wrap" hidden>
+                <div class="split-bar"><div class="split-exp" id="pl-split-exp"></div><div class="split-sav" id="pl-split-sav"></div></div>
+                <div class="legend"><span><i class="sw s2"></i>Pengeluaran <b id="pl-lg-exp"></b></span><span><i class="sw s1"></i>Tabungan <b id="pl-lg-sav"></b></span></div>
+              </div>
+            </section>
+
+            <section class="card flush">
+              <div class="card-head pad"><div><h2>Rincian per periode</h2></div></div>
+              <div class="table-wrap">
+                <table class="calc">
+                  <thead><tr><th>Periode</th><th class="num">Penghasilan</th><th class="num">Pengeluaran</th><th class="num">Tabungan</th></tr></thead>
+                  <tbody id="pl-tbl"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="card-head"><div><h2>Proyeksi tabungan</h2><p class="muted sm">Jika pola ini terus berjalan</p></div>
+            <div class="tabs" role="group" aria-label="Rentang proyeksi">
+              <button class="tab" type="button" data-n="12" aria-pressed="true">1 tahun</button>
+              <button class="tab" type="button" data-n="24" aria-pressed="false">2 tahun</button>
+              <button class="tab" type="button" data-n="60" aria-pressed="false">5 tahun</button>
+            </div>
+          </div>
+          <div id="pl-chart"></div>
+          <div class="miles" id="pl-miles"></div>
+        </section>
+      </section>
+
+      <!-- ============ TARGET ============ -->
+      <section class="page" id="p-target" hidden>
+        <div class="strip">
+          <div><span class="muted">Target aktif</span><b id="g-count">0</b></div>
+          <div><span class="muted">Total target</span><b id="g-total">–</b></div>
+          <div><span class="muted">Sudah terkumpul</span><b class="pos" id="g-saved">–</b></div>
+          <div><span class="muted">Tabungan dari Perencana</span><b id="g-plan">–</b></div>
+        </div>
+        <div class="page-actions"><button class="btn solid" id="g-new" type="button"><i data-icon="plus"></i><span>Target baru</span></button></div>
+        <div id="goal-list" class="goal-grid"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <nav class="tabbar" aria-label="Menu">
+    <a href="#/ringkasan" data-route="ringkasan"><i data-icon="grid"></i><span>Ringkasan</span></a>
+    <a href="#/transaksi" data-route="transaksi"><i data-icon="list"></i><span>Transaksi</span></a>
+    <a href="#/analisis" data-route="analisis"><i data-icon="chart"></i><span>Analisis</span></a>
+    <a href="#/perencana" data-route="perencana"><i data-icon="sliders"></i><span>Perencana</span></a>
+    <a href="#/target" data-route="target"><i data-icon="target"></i><span>Target</span></a>
+  </nav>
+
+  <!-- ============ DIALOG: TRANSAKSI ============ -->
+  <dialog id="tx-dialog" aria-labelledby="form-title">
+    <form id="tx-form" autocomplete="off" novalidate>
+      <div class="dlg-head"><h2 id="form-title">Tambah transaksi</h2><button class="icon" type="button" data-close aria-label="Tutup"><i data-icon="x"></i></button></div>
+      <div class="dlg-body">
         <div class="seg" role="radiogroup" aria-label="Jenis">
           <label><input type="radio" name="t" value="e" checked><span>Pengeluaran</span></label>
           <label><input type="radio" name="t" value="i"><span>Pemasukan</span></label>
         </div>
 
-        <label for="f-a">Jumlah (Rp)</label>
-        <input id="f-a" inputmode="numeric" maxlength="15" placeholder="50000" required>
+        <label for="f-a">Jumlah</label>
+        <div class="money-wrap big"><span>Rp</span><input id="f-a" class="money" inputmode="decimal" maxlength="20" placeholder="0" required></div>
+        <p class="hint0 muted sm">Ketik angka saja, titik ribuan otomatis. Desimal pakai koma, contoh <b>1.500,50</b>.</p>
 
-        <label for="f-s">Sumber / instrumen</label>
-        <select id="f-s" required>
-          <option value="Gaji">Gaji</option>
-          <option value="Usaha">Usaha</option>
-          <option value="Saham">Saham</option>
-          <option value="Forex">Forex</option>
-          <option value="Crypto">Crypto</option>
-          <option value="Lainnya" selected>Lainnya</option>
-        </select>
+        <div class="two">
+          <div><label for="f-s">Sumber / instrumen</label>
+            <select id="f-s" required>
+              <option value="Gaji">Gaji</option><option value="Usaha">Usaha</option><option value="Saham">Saham</option>
+              <option value="Forex">Forex</option><option value="Crypto">Crypto</option><option value="Lainnya" selected>Lainnya</option>
+            </select></div>
+          <div><label for="f-k">Kode aset <span class="muted">(opsional)</span></label>
+            <input id="f-k" list="code-list" maxlength="12" placeholder="BBCA, BTC…" autocapitalize="characters" spellcheck="false">
+            <datalist id="code-list"></datalist></div>
+        </div>
 
-        <label for="f-k">Kode aset <span class="muted">(opsional)</span></label>
-        <input id="f-k" list="code-list" maxlength="12" placeholder="BBCA, XAUUSD, BTC…" autocapitalize="characters" spellcheck="false">
-        <datalist id="code-list"></datalist>
-
-        <label for="f-c">Kategori</label>
-        <input id="f-c" list="cat-list" maxlength="30" placeholder="Makan, Transport, Modal…" required>
-        <datalist id="cat-list"></datalist>
-
-        <label for="f-d">Tanggal</label>
-        <input id="f-d" type="date" required>
+        <div class="two">
+          <div><label for="f-c">Kategori</label>
+            <input id="f-c" list="cat-list" maxlength="30" placeholder="Makan, Transport…" required>
+            <datalist id="cat-list"></datalist></div>
+          <div><label for="f-d">Tanggal</label><input id="f-d" type="date" required></div>
+        </div>
 
         <label for="f-n">Catatan <span class="muted">(opsional)</span></label>
         <input id="f-n" maxlength="80">
-
-        <p class="hint">Pemasukan = uang masuk (gaji, hasil jual, dividen). Pengeluaran = uang keluar (beli aset, biaya).</p>
-
-        <div class="row">
-          <button class="primary" type="submit" id="f-save">Simpan</button>
-          <button class="ghost" type="button" id="f-cancel" hidden>Batal</button>
-        </div>
         <p id="f-err" class="err" role="alert"></p>
-      </form>
-    </section>
-
-    <section class="card wide">
-      <div class="card-head"><h2>Transaksi bulan ini</h2></div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Tanggal</th><th>Sumber</th><th>Aset</th><th>Kategori</th><th>Catatan</th><th class="num">Jumlah</th><th></th></tr></thead>
-          <tbody id="tx-body"></tbody>
-        </table>
       </div>
-    </section>
-  </div>
-  <p class="foot muted">Data dienkripsi AES-256-GCM di browser sebelum dikirim. Terkunci otomatis saat tidak aktif.</p>
+      <div class="dlg-foot">
+        <button class="btn" type="button" data-close>Batal</button>
+        <button class="btn solid" type="submit" id="f-save">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ DIALOG: TARGET ============ -->
+  <dialog id="goal-dialog" aria-labelledby="g-title">
+    <form id="goal-form" autocomplete="off" novalidate>
+      <div class="dlg-head"><h2 id="g-title">Target baru</h2><button class="icon" type="button" data-close aria-label="Tutup"><i data-icon="x"></i></button></div>
+      <div class="dlg-body">
+        <div class="two">
+          <div><label for="g-n">Nama target</label><input id="g-n" maxlength="40" placeholder="Rumah pertama" required></div>
+          <div><label for="g-kind">Jenis</label>
+            <select id="g-kind"><option>Rumah</option><option>Kendaraan</option><option>Pendidikan</option><option>Pernikahan</option><option>Liburan</option><option>Dana darurat</option><option>Investasi</option><option selected>Lainnya</option></select></div>
+        </div>
+
+        <label for="g-p">Harga / nominal target</label>
+        <div class="money-wrap"><span>Rp</span><input id="g-p" class="money" inputmode="decimal" maxlength="20" placeholder="500.000.000" required></div>
+
+        <div class="two">
+          <div><label for="g-v">Sudah terkumpul</label>
+            <div class="money-wrap"><span>Rp</span><input id="g-v" class="money" inputmode="decimal" maxlength="20" placeholder="0"></div></div>
+          <div><label for="g-gr">Kenaikan harga / tahun <span class="muted">(%)</span></label>
+            <input id="g-gr" class="money" inputmode="decimal" maxlength="6" placeholder="0" data-pct="1"></div>
+        </div>
+
+        <label>Sumber tabungan</label>
+        <div class="seg" role="radiogroup" aria-label="Sumber tabungan">
+          <label><input type="radio" name="gm" value="plan" checked><span>Ikuti Perencana</span></label>
+          <label><input type="radio" name="gm" value="custom"><span>Atur sendiri</span></label>
+        </div>
+        <p class="hint0 muted sm" id="g-plan-hint"></p>
+        <div id="g-custom" hidden>
+          <div class="amt-row">
+            <div class="money-wrap"><span>Rp</span><input id="g-ca" class="money" inputmode="decimal" maxlength="20" placeholder="50.000"></div>
+            <select id="g-cp" aria-label="Periode setoran"><option value="day">per Hari</option><option value="week">per Minggu</option><option value="month" selected>per Bulan</option></select>
+          </div>
+          <div class="days-row" id="g-cw-row" hidden><label for="g-cw">Hari menabung dalam seminggu</label><input id="g-cw" type="number" min="1" max="7" step="1" value="7" inputmode="numeric"></div>
+        </div>
+
+        <div class="preview" id="g-preview"></div>
+        <p id="g-err" class="err" role="alert"></p>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn" type="button" data-close>Batal</button>
+        <button class="btn solid" type="submit" id="g-save">Simpan target</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ DIALOG: SETOR ============ -->
+  <dialog id="dep-dialog" aria-labelledby="dep-title">
+    <form id="dep-form" autocomplete="off" novalidate>
+      <div class="dlg-head"><h2 id="dep-title">Tambah dana</h2><button class="icon" type="button" data-close aria-label="Tutup"><i data-icon="x"></i></button></div>
+      <div class="dlg-body">
+        <p class="muted" id="dep-sub"></p>
+        <label for="dep-a">Jumlah setoran</label>
+        <div class="money-wrap big"><span>Rp</span><input id="dep-a" class="money" inputmode="decimal" maxlength="20" placeholder="0" required></div>
+        <p id="dep-err" class="err" role="alert"></p>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn" type="button" data-close>Batal</button>
+        <button class="btn solid" type="submit" id="dep-save">Tambahkan</button>
+      </div>
+    </form>
+  </dialog>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>

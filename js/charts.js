@@ -22,7 +22,7 @@ export function monthlyBars(host, data) {
   const iw = W - L - R, ih = H - T - B, gw = iw / data.length, bw = Math.min(26, gw / 3);
   for (let i = 0; i <= 4; i++) {
     const y = T + ih - (ih * i) / 4;
-    svg.append(el("line", { class: "grid", x1: L, x2: W - R, y1: y, y2: y }), el("text", { class: "axis", x: L - 6, y: y + 4, "text-anchor": "end" }, rpShort((max * i) / 4)));
+    svg.append(el("line", { class: "gl", x1: L, x2: W - R, y1: y, y2: y }), el("text", { class: "axis", x: L - 6, y: y + 4, "text-anchor": "end" }, rpShort((max * i) / 4)));
   }
   data.forEach((d, i) => {
     const cx = L + gw * i + gw / 2;
@@ -46,7 +46,7 @@ export function cumulativeLine(host, cur, prev, curLabel, prevLabel, upTo) {
   const X = (d) => L + (iw * d) / (days - 1), Y = (v) => T + ih - (ih * v) / max;
   for (let i = 0; i <= 4; i++) {
     const y = T + ih - (ih * i) / 4;
-    svg.append(el("line", { class: "grid", x1: L, x2: W - R, y1: y, y2: y }), el("text", { class: "axis", x: L - 6, y: y + 4, "text-anchor": "end" }, rpShort((max * i) / 4)));
+    svg.append(el("line", { class: "gl", x1: L, x2: W - R, y1: y, y2: y }), el("text", { class: "axis", x: L - 6, y: y + 4, "text-anchor": "end" }, rpShort((max * i) / 4)));
   }
   [1, 8, 15, 22, 29].filter((d) => d <= days).forEach((d) => svg.append(el("text", { class: "axis", x: X(d - 1), y: H - 8, "text-anchor": "middle" }, String(d))));
   const path = (pts, n) => pts.slice(0, n).map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1)).join("");
@@ -77,4 +77,30 @@ export function categoryBars(host, cats, total) {
     row.append(name, track, val);
     host.append(row);
   });
+}
+
+// Proyeksi tabungan: garis + area, titik 0..n bulan. Mendukung nilai negatif.
+export function projectionChart(host, points, goalLine = null) {
+  const W = 640, H = 240, L = 56, R = 16, T = 16, B = 30;
+  const svg = root(W, H, "Proyeksi tabungan");
+  const n = points.length - 1;
+  const hi = Math.max(...points, goalLine || 0, 1), lo = Math.min(...points, 0);
+  const max = niceMax(hi), min = lo < 0 ? -niceMax(-lo) : 0;
+  const ih = H - T - B, iw = W - L - R;
+  const X = (i) => L + (iw * i) / Math.max(n, 1), Y = (v) => T + ih - (ih * (v - min)) / (max - min);
+  for (let i = 0; i <= 4; i++) {
+    const v = min + ((max - min) * i) / 4, y = Y(v);
+    svg.append(el("line", { class: "gl", x1: L, x2: W - R, y1: y, y2: y }), el("text", { class: "axis", x: L - 8, y: y + 4, "text-anchor": "end" }, rpShort(v)));
+  }
+  const step = n <= 12 ? 2 : n <= 24 ? 4 : 12;
+  for (let i = 0; i <= n; i += step) svg.append(el("text", { class: "axis", x: X(i), y: H - 8, "text-anchor": i === n ? "end" : i === 0 ? "start" : "middle" }, i === 0 ? "Kini" : (n > 24 ? i / 12 + " th" : i + " bln")));
+  const d = points.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1)).join("");
+  svg.append(el("path", { class: "area", d: d + `L${X(n)},${Y(0)}L${X(0)},${Y(0)}Z` }));
+  svg.append(el("path", { class: "line l3", d }));
+  if (goalLine) svg.append(el("line", { class: "goalline", x1: L, x2: W - R, y1: Y(goalLine), y2: Y(goalLine) }));
+  const last = points[n];
+  const dot = el("circle", { class: "dot d3", cx: X(n), cy: Y(last), r: 4 });
+  dot.append(el("title", {}, rp(last)));
+  svg.append(dot);
+  host.replaceChildren(svg);
 }
